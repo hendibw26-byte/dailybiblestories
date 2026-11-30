@@ -1,23 +1,9 @@
 {
   "next_index": 3,
   "history": [
-    {
-      "date": "2026-11-27",
-      "title": "Penciptaan Dunia",
-      "reference": "Kejadian 1-2"
-    },
-    {
-      "date": "2026-11-28",
-      "title": "Adam & Hawa",
-      "reference": "Kejadian 2-3"
-    },
-    {
-      "date": "2026-11-29",
-      "title": "Kain & Habel",
-      "reference": "Kejadian 4"
-    }
-  ]
-},
-    {"date": "2026-11-29", "title": "Kain & Habel", "reference": "Kejadian 4"},
+    {"date": "2026-11-27", "index": 0, "title": "Penciptaan Dunia", "reference": "Kejadian 1-2"},
+    {"date": "2026-11-28", "index": 1, "title": "Adam & Hawa", "reference": "Kejadian 2-3"},
+    {"date": "2026-11-29", "index": 2, "title": "Kain & Habel", "reference": "Kejadian 4"},
     {"date": "2026-11-30", "index": 111, "title": "Paulus & Silas di Penjara", "reference": "Kisah Para Rasul 16"}
   ]
+}
