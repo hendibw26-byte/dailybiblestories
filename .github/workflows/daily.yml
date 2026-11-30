@@ -9,7 +9,7 @@ on:
       mode:
         description: "check = cek kunci | dry-run = buat video tanpa posting | daily = buat & posting | posting-video-jadi = posting video dari run sebelumnya"
         type: choice
-        options: [check, dry-run, daily, posting-video-jadi]
+        options: [check, dry-run, daily, posting-video-jadi, tes-instagram]
         default: dry-run
       run_id:
         description: "Untuk posting-video-jadi: nomor ID run dry-run (angka panjang di link run tersebut)"
