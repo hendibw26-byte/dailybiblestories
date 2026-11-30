@@ -11,6 +11,14 @@ DEFAULT_STYLE = ("Warm, deep male storyteller voice. Calm and reverent, at a nat
 PRON_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "pronunciation.json")
 
 
+def clean_for_voice(text):
+    """Remove <tags>: the voice model reads them out loud ("serious", "warm"…). Mood comes from the Style instead."""
+    import re
+    text = re.sub(r"<[^>]*>", " ", text)
+    text = re.sub(r"[ \t]+", " ", text)
+    return re.sub(r" *\n *", "\n", text).strip()
+
+
 def fix_pronunciation(text):
     """Respell words only in what Riko reads (on-screen text is untouched). Keeps suffixes: Allahmu -> Alahmu."""
     import json, re
@@ -38,7 +46,7 @@ def _extract_audio(js):
 
 
 def synth(text, out_path, api_key, voice=None, style=None, model=None):
-    text = fix_pronunciation(text)
+    text = clean_for_voice(fix_pronunciation(text))
     voice = voice or os.environ.get("TTS_VOICE", "Riko")
     style = style or os.environ.get("TTS_STYLE", DEFAULT_STYLE)
     models = [model or os.environ.get("TTS_MODEL", "gemini-3.8-flash-tts"), "gemini-3.1-flash-tts-preview"]
@@ -78,7 +86,7 @@ def duration(path):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]))
 
 
-SCENE_BREAK = " <long pause> "
+SCENE_BREAK = "\n\n...\n\n"   # a paragraph break gives a natural pause between scenes (no spoken tags)
 
 
 def _split_on_pauses(wav_path, weights, out_dir):

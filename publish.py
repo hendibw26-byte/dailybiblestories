@@ -133,11 +133,50 @@ def _ig_copy(video):
     try:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
                         "-pix_fmt", "yuv420p", "-r", "30", "-b:v", "5M", "-maxrate", "6M", "-bufsize", "10M", "-g", "60",
+                        "-flags", "+cgop", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                        "-color_range", "tv",
                         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", "-movflags", "+faststart", out], check=True)
         return out
     except Exception as e:
         print("   ⚠️ Gagal membuat salinan khusus Instagram, memakai video asli:", e, flush=True)
         return video
+
+
+def instagram_diagnose():
+    """Uploads a plain 5-second test clip and checks if Instagram can process it. Never publishes."""
+    test = "/tmp/ig_test.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=0x3b5c8f:s=1080x1920:r=30:d=5",
+                    "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=5",
+                    "-c:v", "libx264", "-profile:v", "high", "-level", "4.0", "-pix_fmt", "yuv420p", "-b:v", "3M",
+                    "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", "-shortest", "-movflags", "+faststart", test], check=True)
+    ig = instagram_user_id()
+    tokens = [("User", env("META_USER_TOKEN", required=False)), ("Page", env("META_PAGE_TOKEN"))]
+    for name, tok in tokens:
+        if not tok:
+            continue
+        print(f"🧪 Tes video uji dengan token {name}…", flush=True)
+        try:
+            c = _check(requests.post(f"{GRAPH}/{ig}/media", data={"media_type": "REELS", "upload_type": "resumable",
+                                                                 "caption": "tes", "access_token": tok}, timeout=60), "IG container")
+            cid = c["id"]
+            data = open(test, "rb").read()
+            r = requests.post(c.get("uri") or f"{RUPLOAD}/ig-api-upload/{GRAPH_VER}/{cid}",
+                              headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data))}, data=data, timeout=300)
+            print(f"   upload: HTTP {r.status_code} {r.text[:200]}", flush=True)
+            for _ in range(18):
+                s = requests.get(f"{GRAPH}/{cid}", params={"fields": "status_code,status", "access_token": tok}, timeout=60).json()
+                print(f"   status: {s.get('status_code')} {s.get('status', '')}", flush=True)
+                if s.get("status_code") in ("FINISHED", "ERROR", "EXPIRED"):
+                    break
+                time.sleep(10)
+            verdict = s.get("status_code")
+            print("   ✅ HASIL: Instagram BISA memproses video uji → masalah ada di video kita." if verdict == "FINISHED"
+                  else "   ❌ HASIL: video uji juga gagal → masalah ada di akun/izin Instagram, bukan videonya.", flush=True)
+        except Exception as e:
+            print(f"   ❌ {e}", flush=True)
+    acc = requests.get(f"{GRAPH}/{ig}", params={"fields": "username,account_type,media_count", "access_token": env("META_PAGE_TOKEN")}, timeout=60).json()
+    lim = requests.get(f"{GRAPH}/{ig}/content_publishing_limit", params={"fields": "quota_usage,config", "access_token": env("META_PAGE_TOKEN")}, timeout=60).json()
+    print("ℹ️  Akun:", json.dumps(acc), "\nℹ️  Batas publish:", json.dumps(lim), flush=True)
 
 
 def instagram_reel(video, text, fb_video_id=None):

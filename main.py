@@ -25,6 +25,50 @@ def save_state(st):
     json.dump(st, open(STATE, "w"), ensure_ascii=False, indent=2)
 
 
+def _book(ref):
+    import re
+    return re.split(r"\s+\d", ref.strip())[0].strip()
+
+
+NT_BOOKS = ("Matius", "Markus", "Lukas", "Yohanes", "Kisah Para Rasul", "Roma", "1 Korintus", "2 Korintus", "Galatia",
+            "Efesus", "Filipi", "Kolose", "1 Tesalonika", "2 Tesalonika", "1 Timotius", "2 Timotius", "Titus", "Filemon",
+            "Ibrani", "Yakobus", "1 Petrus", "2 Petrus", "1 Yohanes", "2 Yohanes", "3 Yohanes", "Yudas", "Wahyu")
+
+
+def posted_indexes(st, stories):
+    done = set()
+    for h in st["history"]:
+        if "index" in h:
+            done.add(h["index"])
+        else:  # older entries: match by Bible reference or title
+            for i, s in enumerate(stories):
+                if s["reference"] == h.get("reference") or s["title"] == h.get("title"):
+                    done.add(i)
+    return done
+
+
+def pick_story(st, stories, today):
+    """Random story each day, from across the whole Bible: never repeats until all are used,
+    avoids the books of the last 6 posts, and alternates Old and New Testament."""
+    import random
+    done = posted_indexes(st, stories)
+    left = [i for i in range(len(stories)) if i not in done] or list(range(len(stories)))
+    recent = [h.get("reference", "") for h in st["history"][-6:]]
+    recent_books = {_book(r) for r in recent}
+    last_nt = bool(recent) and _book(recent[-1]) in NT_BOOKS
+    rnd = random.Random(today)
+    def ok(i, strict):
+        b = _book(stories[i]["reference"])
+        if b in recent_books:
+            return False
+        return (b in NT_BOOKS) != last_nt if strict else True
+    for strict in (True, False):
+        pool = [i for i in left if ok(i, strict)]
+        if pool:
+            return rnd.choice(pool)
+    return rnd.choice(left)
+
+
 def silent_voice(text, path, wps=2.4):
     import subprocess, re
     secs = max(2.0, len(re.sub(r"<[^>]+>", "", text).split()) / wps)
@@ -62,7 +106,7 @@ def run(dry_run=False, mock=False, story_index=None, mock_audio_dir=None):
     os.makedirs(out_dir, exist_ok=True)
     st = load_state()
     stories = json.load(open(STORIES))
-    idx = st["next_index"] if story_index is None else int(story_index)
+    idx = pick_story(st, stories, today) if story_index is None else int(story_index)
     story = stories[idx % len(stories)]
     print(f"📖 Kisah #{idx + 1}: {story['title']} ({story['reference']})")
     if not dry_run and not mock and any(h.get("date") == today for h in st["history"]):
@@ -111,8 +155,8 @@ def run(dry_run=False, mock=False, story_index=None, mock_audio_dir=None):
         print("📤 Hasil posting:", json.dumps(report["publish"], ensure_ascii=False, indent=2))
         publish.post_report(publish.build_report(script, report["publish"], today, result["duration"]))
         st["next_index"] = idx + 1
-        st["history"].append({"date": today, "title": script["title"], "reference": script["reference"]})
-        st["history"] = st["history"][-120:]
+        st["history"].append({"date": today, "index": idx, "title": script["title"], "reference": script["reference"]})
+        st["history"] = st["history"][-200:]
         save_state(st)
         errors = [p for p, r in report["publish"].items() if isinstance(r, str) and r.startswith("ERROR")]
         if errors:
@@ -169,7 +213,12 @@ if __name__ == "__main__":
     ap.add_argument("--story-index", default=None)
     ap.add_argument("--mock-audio-dir", default=None)
     ap.add_argument("--from-dir", default=None)
+    ap.add_argument("--test-ig", action="store_true")
     a = ap.parse_args()
+    if a.test_ig:
+        import publish
+        publish.instagram_diagnose()
+        sys.exit(0)
     if a.from_dir:
         post_existing(a.from_dir)
         sys.exit(0)
