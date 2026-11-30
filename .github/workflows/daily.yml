@@ -86,11 +86,13 @@ jobs:
         run: |
           case "$MODE" in
             check)   python main.py --check ;;
+            tes-instagram) python main.py --test-ig ;;
             dry-run) python main.py --dry-run --story-index "$STORY_INDEX" ;;
             posting-video-jadi)
                      gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -D previous_run
                      python main.py --from-dir previous_run ;;
-            *)       python main.py --story-index "$STORY_INDEX" ;;
+            daily)   python main.py --story-index "$STORY_INDEX" ;;
+            *)       echo "Mode tidak dikenal: $MODE" && exit 1 ;;
           esac
 
       - name: Simpan video & naskah (Artifacts)
