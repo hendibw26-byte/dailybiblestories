@@ -1,5 +1,5 @@
 {
-  "next_index": 62,
+  "next_index": 115,
   "history": [
     {
       "date": "2026-11-27",
@@ -30,6 +30,12 @@
       "index": 61,
       "title": "Nehemia Membangun Tembok",
       "reference": "Nehemia 1-6"
+    },
+    {
+      "date": "2026-12-02",
+      "index": 114,
+      "title": "Buah Roh",
+      "reference": "Galatia 5:22-23"
     }
   ]
 }
