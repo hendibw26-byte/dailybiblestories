@@ -155,15 +155,86 @@ def run(dry_run=False, mock=False, story_index=None, mock_audio_dir=None):
         print("📤 Hasil posting:", json.dumps(report["publish"], ensure_ascii=False, indent=2))
         publish.post_report(publish.build_report(script, report["publish"], today, result["duration"]))
         st["next_index"] = idx + 1
-        st["history"].append({"date": today, "index": idx, "title": script["title"], "reference": script["reference"]})
+        st["history"].append({"date": today, "index": idx, "title": script["title"], "reference": script["reference"],
+                              **_ig_fields(report["publish"], script)})
         st["history"] = st["history"][-200:]
         save_state(st)
-        errors = [p for p, r in report["publish"].items() if isinstance(r, str) and r.startswith("ERROR")]
+        errors = _hard_errors(report["publish"])
         if errors:
             json.dump(report, open(os.path.join(out_dir, "report.json"), "w"), ensure_ascii=False, indent=2)
             raise RuntimeError(f"Posting gagal di: {', '.join(errors)}")
     json.dump(report, open(os.path.join(out_dir, "report.json"), "w"), ensure_ascii=False, indent=2)
     return report
+
+
+def _ig_fields(res, script):
+    """Remember whether Instagram worked, so a later run can retry it automatically."""
+    r = res.get("instagram")
+    if r is None:
+        return {}
+    if isinstance(r, str) and r.startswith("ERROR"):
+        import publish
+        return {"ig": "gagal", "ig_caption": publish.build_texts(script)["instagram"], "ig_tries": 1}
+    return {"ig": "ok"}
+
+
+def _hard_errors(res):
+    """Instagram alone failing is retried automatically later; anything else is a real failure now."""
+    errs = [p for p, r in res.items() if isinstance(r, str) and r.startswith("ERROR")]
+    if errs == ["instagram"]:
+        print("⏳ Instagram gagal sekarang. Akan dicoba ulang otomatis jam 22.30 WIB dan 09.00 WIB besok.")
+        return []
+    return errs
+
+
+def retry_instagram():
+    """Scheduled later in the day: posts to Instagram any recent video whose Instagram upload failed."""
+    import publish, subprocess, glob
+    st = load_state()
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=7)))
+    recent = {(now - dt.timedelta(days=d)).strftime("%Y-%m-%d") for d in range(2)}
+    todo = [h for h in st["history"] if h.get("ig") == "gagal" and h.get("date") in recent and h.get("ig_tries", 1) < 4]
+    if not todo:
+        print("✅ Tidak ada posting Instagram yang perlu diulang.")
+        return
+    os.environ["PLATFORMS"] = "instagram"
+    os.environ["SKIP_RELEASE"] = "1"
+    os.environ["POST_NOW"] = "1"
+    still = []
+    for h in todo:
+        tag = f"kisah-{h['date']}"
+        d = os.path.join(ROOT, "ig_retry", h["date"])
+        os.makedirs(d, exist_ok=True)
+        subprocess.run(["gh", "release", "download", tag, "--repo", os.environ["GITHUB_REPOSITORY"], "--pattern", "*.mp4",
+                        "--dir", d, "--clobber"], check=True)
+        vids = [v for v in glob.glob(os.path.join(d, "*.mp4")) if not v.endswith("_ig.mp4")]
+        if not h.get("ig_caption"):  # older entries: reuse the caption written in the release notes
+            try:
+                body = subprocess.run(["gh", "release", "view", tag, "--repo", os.environ["GITHUB_REPOSITORY"], "--json", "body",
+                                       "--jq", ".body"], check=True, capture_output=True, text=True).stdout
+                if "```" in body:
+                    h["ig_caption"] = body.split("```")[1].strip()
+            except Exception:
+                pass
+        print(f"🔁 Ulang Instagram: {h['title']} ({h['date']})")
+        try:
+            r = publish.instagram_reel(vids[0], h.get("ig_caption") or h["title"])
+            h["ig"] = "ok"
+            h.pop("ig_caption", None)
+            msg = f"### {h['date']} · {h['title']} · Instagram ✅ berhasil diposting ulang otomatis"
+            print("✅ instagram: berhasil")
+        except Exception as e:
+            h["ig_tries"] = h.get("ig_tries", 1) + 1
+            still.append(h["title"])
+            last = h["ig_tries"] >= 4
+            msg = (f"### {h['date']} · {h['title']} · Instagram ❌ masih gagal "
+                   + ("(sudah 3 kali dicoba, silakan upload manual dari Releases)" if last else "(akan dicoba lagi otomatis)")
+                   + f"\n\n`{str(e)[:300]}`")
+            print("❌ instagram:", e)
+        publish.post_report(msg)
+    save_state(st)
+    if still and all(h.get("ig_tries", 1) >= 4 for h in todo if h["title"] in still):
+        raise RuntimeError("Instagram masih gagal setelah beberapa kali dicoba: " + ", ".join(still))
 
 
 def post_existing(src_dir):
@@ -196,10 +267,10 @@ def post_existing(src_dir):
             raise RuntimeError(f"Posting gagal di: {', '.join(errors)}")
         return res
     st["next_index"] = st["next_index"] + 1
-    st["history"].append({"date": today, "title": script["title"], "reference": script["reference"]})
-    st["history"] = st["history"][-120:]
+    st["history"].append({"date": today, "title": script["title"], "reference": script["reference"], **_ig_fields(res, script)})
+    st["history"] = st["history"][-200:]
     save_state(st)
-    errors = [p for p, r in res.items() if isinstance(r, str) and r.startswith("ERROR")]
+    errors = _hard_errors(res)
     if errors:
         raise RuntimeError(f"Posting gagal di: {', '.join(errors)}")
     return res
@@ -214,7 +285,11 @@ if __name__ == "__main__":
     ap.add_argument("--mock-audio-dir", default=None)
     ap.add_argument("--from-dir", default=None)
     ap.add_argument("--test-ig", action="store_true")
+    ap.add_argument("--retry-ig", action="store_true")
     a = ap.parse_args()
+    if a.retry_ig:
+        retry_instagram()
+        sys.exit(0)
     if a.test_ig:
         import publish
         publish.instagram_diagnose()
