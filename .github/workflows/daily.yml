@@ -4,12 +4,15 @@ on:
   schedule:
     # 12:15 UTC = 19:15 WIB. Video dibuat (~10 menit), lalu menunggu dan tayang tepat 20:00 WIB.
     - cron: "15 12 * * *"
+    # 15:30 UTC = 22:30 WIB dan 02:00 UTC = 09:00 WIB: ulang otomatis posting Instagram yang gagal.
+    - cron: "30 15 * * *"
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       mode:
         description: "check = cek kunci | dry-run = buat video tanpa posting | daily = buat & posting | posting-video-jadi = posting video dari run sebelumnya"
         type: choice
-        options: [check, dry-run, daily, posting-video-jadi, tes-instagram]
+        options: [check, dry-run, daily, posting-video-jadi, tes-instagram, ulang-instagram]
         default: dry-run
       run_id:
         description: "Untuk posting-video-jadi: nomor ID run dry-run (angka panjang di link run tersebut)"
@@ -62,7 +65,7 @@ jobs:
       PLATFORMS: ${{ vars.PLATFORMS || 'facebook,instagram,youtube' }}
       YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'public' }}
       GH_TOKEN: ${{ github.token }}
-      MODE: ${{ github.event.inputs.mode || 'daily' }}
+      MODE: ${{ (github.event.schedule == '30 15 * * *' || github.event.schedule == '0 2 * * *') && 'ulang-instagram' || github.event.inputs.mode || 'daily' }}
       STORY_INDEX: ${{ github.event.inputs.story_index || '' }}
       RUN_ID: ${{ github.event.inputs.run_id || '' }}
       POST_NOW: ${{ github.event.inputs.post_now || 'false' }}
@@ -87,6 +90,7 @@ jobs:
           case "$MODE" in
             check)   python main.py --check ;;
             tes-instagram) python main.py --test-ig ;;
+            ulang-instagram) python main.py --retry-ig ;;
             dry-run) python main.py --dry-run --story-index "$STORY_INDEX" ;;
             posting-video-jadi)
                      gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -D previous_run
@@ -112,7 +116,7 @@ jobs:
           if [ -n "$NUM" ]; then gh issue comment "$NUM" --repo "$GITHUB_REPOSITORY" --body "$(printf "$MSG")"; fi
 
       - name: Simpan progres kisah
-        if: always() && (env.MODE == 'daily' || env.MODE == 'posting-video-jadi')
+        if: always() && (env.MODE == 'daily' || env.MODE == 'posting-video-jadi' || env.MODE == 'ulang-instagram')
         run: |
           git config user.name "kisah-alkitab-bot"
           git config user.email "actions@users.noreply.github.com"
