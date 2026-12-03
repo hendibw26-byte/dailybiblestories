@@ -2,11 +2,11 @@ name: Video Kisah Alkitab Harian
 
 on:
   schedule:
-    # 12:15 UTC = 19:15 WIB. Video dibuat (~10 menit), lalu menunggu dan tayang tepat 20:00 WIB.
-    - cron: "15 12 * * *"
-    # 15:30 UTC = 22:30 WIB dan 02:00 UTC = 09:00 WIB: ulang otomatis posting Instagram yang gagal.
-    - cron: "30 15 * * *"
-    - cron: "0 2 * * *"
+    # 03:30 UTC = 10:30 WIB. Video dibuat (~10 menit), lalu menunggu dan tayang tepat 12:00 WIB.
+    - cron: "30 3 * * *"
+    # 08:00 UTC = 15:00 WIB dan 11:00 UTC = 18:00 WIB: ulang otomatis posting Instagram yang gagal.
+    - cron: "0 8 * * *"
+    - cron: "0 11 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -61,11 +61,11 @@ jobs:
       TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
       GEMINI_TEXT_MODEL: ${{ vars.GEMINI_TEXT_MODEL || 'gemini-3.8-flash' }}
       GROQ_MODELS: ${{ vars.GROQ_MODELS || 'llama-3.3-70b-versatile,openai/gpt-oss-120b' }}
-      POST_TIME_WIB: ${{ vars.POST_TIME_WIB || '20:00' }}
+      POST_TIME_WIB: ${{ vars.POST_TIME_WIB || '12:00' }}
       PLATFORMS: ${{ vars.PLATFORMS || 'facebook,instagram,youtube' }}
       YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'public' }}
       GH_TOKEN: ${{ github.token }}
-      MODE: ${{ (github.event.schedule == '30 15 * * *' || github.event.schedule == '0 2 * * *') && 'ulang-instagram' || github.event.inputs.mode || 'daily' }}
+      MODE: ${{ (github.event.schedule == '0 8 * * *' || github.event.schedule == '0 11 * * *') && 'ulang-instagram' || github.event.inputs.mode || 'daily' }}
       STORY_INDEX: ${{ github.event.inputs.story_index || '' }}
       RUN_ID: ${{ github.event.inputs.run_id || '' }}
       POST_NOW: ${{ github.event.inputs.post_now || 'false' }}
