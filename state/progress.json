@@ -1,5 +1,5 @@
 {
-  "next_index": 115,
+  "next_index": 65,
   "history": [
     {
       "date": "2026-11-27",
@@ -36,6 +36,13 @@
       "index": 114,
       "title": "Buah Roh",
       "reference": "Galatia 5:22-23",
+      "ig": "ok"
+    },
+    {
+      "date": "2026-12-03",
+      "index": 64,
+      "title": "TUHAN Gembalaku",
+      "reference": "Mazmur 23",
       "ig": "ok"
     }
   ]
