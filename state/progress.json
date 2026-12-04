@@ -1,5 +1,5 @@
 {
-  "next_index": 65,
+  "next_index": 117,
   "history": [
     {
       "date": "2026-11-27",
@@ -43,6 +43,13 @@
       "index": 64,
       "title": "TUHAN Gembalaku",
       "reference": "Mazmur 23",
+      "ig": "ok"
+    },
+    {
+      "date": "2026-12-04",
+      "index": 116,
+      "title": "Langit Baru & Bumi Baru",
+      "reference": "Wahyu 21",
       "ig": "ok"
     }
   ]
