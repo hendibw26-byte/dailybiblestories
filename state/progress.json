@@ -1,5 +1,5 @@
 {
-  "next_index": 116,
+  "next_index": 4,
   "history": [
     {
       "date": "2026-11-27",
@@ -81,6 +81,13 @@
       "index": 115,
       "title": "Senjata Rohani Allah",
       "reference": "Efesus 6:10-18",
+      "ig": "ok"
+    },
+    {
+      "date": "2026-12-09",
+      "index": 3,
+      "title": "Nuh & Bahtera",
+      "reference": "Kejadian 6-8",
       "ig": "ok"
     }
   ]
