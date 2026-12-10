@@ -1,5 +1,5 @@
 {
-  "next_index": 4,
+  "next_index": 105,
   "history": [
     {
       "date": "2026-11-27",
@@ -88,6 +88,13 @@
       "index": 3,
       "title": "Nuh & Bahtera",
       "reference": "Kejadian 6-8",
+      "ig": "ok"
+    },
+    {
+      "date": "2026-12-10",
+      "index": 104,
+      "title": "Yesus Naik ke Surga",
+      "reference": "Kisah Para Rasul 1:1-14",
       "ig": "ok"
     }
   ]
