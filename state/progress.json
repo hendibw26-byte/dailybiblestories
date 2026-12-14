@@ -1,5 +1,5 @@
 {
-  "next_index": 38,
+  "next_index": 104,
   "history": [
     {
       "date": "2026-11-27",
@@ -118,6 +118,15 @@
       "title": "Matahari Berhenti",
       "reference": "Yosua 10:1-14",
       "ig": "ok",
+      "ig_tries": 1
+    },
+    {
+      "date": "2026-12-14",
+      "index": 103,
+      "title": "Tomas yang Ragu",
+      "reference": "Yohanes 20:24-29",
+      "ig": "gagal",
+      "ig_caption": "Kisah Tomas mengingatkan kita bahwa iman sejati tidak bergantung pada apa yang kasatmata. Berbahagialah mereka yang tetap percaya meski belum melihat bukti langsung.\n\n📖 Yohanes 20:24-29\n\n#KisahAlkitab #Yohanes20 #TomasRagu #ImanKristen #RenunganAlkitab #BelajarAlkitab",
       "ig_tries": 1
     }
   ]
