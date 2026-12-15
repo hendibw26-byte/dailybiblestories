@@ -1,5 +1,5 @@
 {
-  "next_index": 104,
+  "next_index": 33,
   "history": [
     {
       "date": "2026-11-27",
@@ -127,6 +127,13 @@
       "reference": "Yohanes 20:24-29",
       "ig": "ok",
       "ig_tries": 1
+    },
+    {
+      "date": "2026-12-15",
+      "index": 32,
+      "title": "Ular Tembaga",
+      "reference": "Bilangan 21",
+      "ig": "ok"
     }
   ]
 }
