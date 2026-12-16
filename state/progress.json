@@ -1,5 +1,5 @@
 {
-  "next_index": 33,
+  "next_index": 80,
   "history": [
     {
       "date": "2026-11-27",
@@ -134,6 +134,15 @@
       "title": "Ular Tembaga",
       "reference": "Bilangan 21",
       "ig": "ok"
+    },
+    {
+      "date": "2026-12-16",
+      "index": 79,
+      "title": "Khotbah di Bukit",
+      "reference": "Matius 5-7",
+      "ig": "gagal",
+      "ig_caption": "Yesus mengajarkan cara hidup Kerajaan Allah yang sejati dalam Khotbah di Bukit. Bangunlah hidupmu di atas firman-Nya agar tetap teguh.\n\n📖 Matius 5-7\n\n#KhotbahDiBukit #KisahAlkitab #InjilMatius #RenunganAlkitab #FirmanTuhan #Alkitab1Menit",
+      "ig_tries": 1
     }
   ]
 }
