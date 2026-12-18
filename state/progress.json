@@ -1,5 +1,5 @@
 {
-  "next_index": 68,
+  "next_index": 106,
   "history": [
     {
       "date": "2026-11-27",
@@ -149,6 +149,13 @@
       "index": 67,
       "title": "Tulisan di Dinding",
       "reference": "Daniel 5",
+      "ig": "ok"
+    },
+    {
+      "date": "2026-12-18",
+      "index": 105,
+      "title": "Hari Pentakosta",
+      "reference": "Kisah Para Rasul 2",
       "ig": "ok"
     }
   ]
