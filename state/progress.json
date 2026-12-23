@@ -1,5 +1,5 @@
 {
-  "next_index": 71,
+  "next_index": 45,
   "history": [
     {
       "date": "2026-11-27",
@@ -186,6 +186,13 @@
       "reference": "Lukas 1:26-38",
       "ig": "ok",
       "ig_tries": 1
+    },
+    {
+      "date": "2026-12-23",
+      "index": 44,
+      "title": "Saul Menjadi Raja",
+      "reference": "1 Samuel 9-10",
+      "ig": "ok"
     }
   ]
 }
