@@ -1,5 +1,5 @@
 {
-  "next_index": 45,
+  "next_index": 98,
   "history": [
     {
       "date": "2026-11-27",
@@ -192,6 +192,13 @@
       "index": 44,
       "title": "Saul Menjadi Raja",
       "reference": "1 Samuel 9-10",
+      "ig": "ok"
+    },
+    {
+      "date": "2026-12-24",
+      "index": 97,
+      "title": "Yesus Membasuh Kaki Murid",
+      "reference": "Yohanes 13:1-17",
       "ig": "ok"
     }
   ]
