@@ -1,5 +1,5 @@
 {
-  "next_index": 107,
+  "next_index": 15,
   "history": [
     {
       "date": "2026-11-27",
@@ -214,6 +214,15 @@
       "title": "Petrus & Orang Lumpuh",
       "reference": "Kisah Para Rasul 3:1-16",
       "ig": "ok",
+      "ig_tries": 1
+    },
+    {
+      "date": "2026-12-27",
+      "index": 14,
+      "title": "Ribka di Tepi Sumur",
+      "reference": "Kejadian 24",
+      "ig": "gagal",
+      "ig_caption": "Sebuah doa sederhana di tepi sumur, dan Tuhan menjawab tepat waktu.\n\n📖 Kejadian 24\n\n#KisahAlkitab #Alkitab #Ribka #Doa #RenunganHarian #Kristen #Shorts",
       "ig_tries": 1
     }
   ]
