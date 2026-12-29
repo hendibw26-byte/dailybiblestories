@@ -1,5 +1,5 @@
 {
-  "next_index": 82,
+  "next_index": 40,
   "history": [
     {
       "date": "2026-11-27",
@@ -230,6 +230,13 @@
       "index": 81,
       "title": "Rumah di Atas Batu",
       "reference": "Matius 7:24-27",
+      "ig": "ok"
+    },
+    {
+      "date": "2026-12-29",
+      "index": 39,
+      "title": "Gideon & 300 Prajurit",
+      "reference": "Hakim-hakim 6-7",
       "ig": "ok"
     }
   ]
