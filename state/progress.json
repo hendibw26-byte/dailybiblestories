@@ -1,5 +1,5 @@
 {
-  "next_index": 40,
+  "next_index": 91,
   "history": [
     {
       "date": "2026-11-27",
@@ -237,6 +237,13 @@
       "index": 39,
       "title": "Gideon & 300 Prajurit",
       "reference": "Hakim-hakim 6-7",
+      "ig": "ok"
+    },
+    {
+      "date": "2026-12-30",
+      "index": 90,
+      "title": "Zakheus & Pohon Ara",
+      "reference": "Lukas 19:1-10",
       "ig": "ok"
     }
   ]
