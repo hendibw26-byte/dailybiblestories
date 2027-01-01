@@ -1,5 +1,5 @@
 {
-  "next_index": 32,
+  "next_index": 94,
   "history": [
     {
       "date": "2026-11-27",
@@ -252,6 +252,15 @@
       "title": "Dua Belas Pengintai",
       "reference": "Bilangan 13-14",
       "ig": "ok"
+    },
+    {
+      "date": "2027-01-01",
+      "index": 93,
+      "title": "Lazarus Dibangkitkan",
+      "reference": "Yohanes 11:1-44",
+      "ig": "gagal",
+      "ig_caption": "Tidak ada situasi yang terlalu terlambat bagi Tuhan. Yesus membuktikan bahwa Dialah kebangkitan dan hidup.\n\n📖 Yohanes 11:1-44\n\n#KisahAlkitab #Lazarus #MujizatYesus #Yohanes11 #RenunganAlkitab #ImanKristen",
+      "ig_tries": 1
     }
   ]
 }
