@@ -1,5 +1,5 @@
 {
-  "next_index": 94,
+  "next_index": 53,
   "history": [
     {
       "date": "2026-11-27",
@@ -260,6 +260,15 @@
       "reference": "Yohanes 11:1-44",
       "ig": "ok",
       "ig_tries": 2
+    },
+    {
+      "date": "2027-01-02",
+      "index": 52,
+      "title": "Bait Allah Salomo",
+      "reference": "1 Raja-raja 6-8",
+      "ig": "gagal",
+      "ig_caption": "Salomo membangun Bait Allah yang megah, namun yang terpenting adalah kehadiran Tuhan di tengah umat yang taat.\n\n📖 1 Raja-raja 6-8\n\n#BaitAllah #Salomo #KisahAlkitab #RenunganAlkitab #Alkitab1Menit #KemuliaanTuhan",
+      "ig_tries": 1
     }
   ]
 }
